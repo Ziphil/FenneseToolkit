@@ -13,6 +13,7 @@ export async function execute(): Promise<void> {
   const json = JSON.stringify(rawDictionary);
   await mkdir(dirname(OUTPUT_PATH), {recursive: true});
   await writeFile(OUTPUT_PATH, json, {encoding: "utf-8"});
+  console.log("[fetch] done");
 }
 
 async function fetchAllRawWords(): Promise<Array<unknown>> {

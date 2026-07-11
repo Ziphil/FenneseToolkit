@@ -14,7 +14,8 @@ async function execute(): Promise<void> {
   program
     .command("skill")
     .summary("フェンナ語辞書参照 Claude スキルを更新します。")
-    .action(() => executeSkill());
+    .option("--no-fetch", "辞書の取得をスキップします。")
+    .action((options) => executeSkill(options));
   program.parse(process.argv);
 }
 

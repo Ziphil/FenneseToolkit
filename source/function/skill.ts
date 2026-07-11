@@ -6,18 +6,27 @@ import {Dictionary, readDictionary, writeDictionary} from "ogorasso";
 import path from "path";
 import {NewHairianDate} from "talqis";
 import {CLAUDE_GLOBAL_SKILL_PATH} from "../constant";
+import {execute as fetchDictionary} from "./fetch";
 
 
 const DICTIONARY_INPUT_PATH = "out/dictionary.zpdc";
 const SKILL_OUTPUT_DIRECTORY = "out/skill/";
 const SKILL_NAME = "fennese-dictionary";
 
-export async function execute(): Promise<void> {
+export type SkillOptions = {
+  fetch: boolean
+};
+
+export async function execute(options: SkillOptions): Promise<void> {
+  if (options.fetch) {
+    await fetchDictionary();
+  }
   const dictionary = await getDictionary();
   const fileSuffix = getFileSuffix(dictionary);
   await updateClaudeSkillDictionary(dictionary);
   await updateClaudeSkillDocument();
   await packageClaudeSkill(fileSuffix);
+  console.log("[skill] done");
 }
 
 async function serializeDictionary(dictionary: Dictionary, fileSuffix: string): Promise<void> {
@@ -47,12 +56,12 @@ async function packageClaudeSkill(fileSuffix: string): Promise<void> {
   zip.addLocalFolder(skillDirectory, SKILL_NAME);
   await fs.mkdir(SKILL_OUTPUT_DIRECTORY, {recursive: true});
   await zip.writeZipPromise(path.join(SKILL_OUTPUT_DIRECTORY, `${SKILL_NAME}${fileSuffix}.skill`));
+  console.log(`[skill] created skill file: ${SKILL_NAME}${fileSuffix}.skill`);
 }
 
 async function getDictionary(): Promise<Dictionary> {
   const json = await fs.readFile(DICTIONARY_INPUT_PATH, "utf8");
   const dictionary = readDictionary(json);
-  console.log(`${dictionary.words.length} words, ${dictionary.roots.length} roots`);
   return dictionary;
 }
 

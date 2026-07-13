@@ -3,9 +3,11 @@
 import {auth, drive} from "@googleapis/drive";
 import {createReadStream} from "fs";
 import fs from "fs/promises";
-import path from "path";
-import {DRIVE_MAIN_SKILL_FOLDER_ID, DRIVE_OLDER_SKILL_FOLDER_ID, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN} from "../constant";
-import {SKILL_OUTPUT_DIRECTORY, execute as executeSkill} from "./skill";
+import {Dictionary, readDictionary} from "ogorasso";
+import {NewHairianDate} from "talqis";
+import {DRIVE_MAIN_SKILL_FOLDER_ID, DRIVE_OLDER_SKILL_FOLDER_ID, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN} from "../constant/env";
+import {DICTIONARY_OUTPUT_PATH, SKILL_NAME, SKILL_OUTPUT_PATH} from "../constant/setting";
+import {execute as executeSkill} from "./skill";
 
 
 export type UploadOptions = {
@@ -17,12 +19,11 @@ export async function execute(options: UploadOptions): Promise<void> {
   if (options.skill) {
     await executeSkill({fetch: options.fetch});
   }
-  const skillFilePath = await findLatestSkillFilePath();
   const driveClient = createDriveClient();
   const previousFiles = await fetchPreviousSkillFiles(driveClient);
-  await uploadSkillFile(driveClient, skillFilePath);
+  await uploadSkillFile(driveClient);
   for (const previousFile of previousFiles) {
-    await moveSkillFileToOlder(driveClient, previousFile);
+    await moveOldSkillFile(driveClient, previousFile);
   }
   console.log("[upload] done");
 }
@@ -34,23 +35,8 @@ function createDriveClient(): DriveClient {
   return driveClient;
 }
 
-async function findLatestSkillFilePath(): Promise<string> {
-  const fileNames = await fs.readdir(SKILL_OUTPUT_DIRECTORY);
-  const skillFileNames = fileNames.filter((fileName) => fileName.endsWith(".skill"));
-  const skillFileStats = await Promise.all(skillFileNames.map(async (fileName) => {
-    const stat = await fs.stat(path.join(SKILL_OUTPUT_DIRECTORY, fileName));
-    return {fileName, modifiedTime: stat.mtimeMs};
-  }));
-  skillFileStats.sort((firstStat, secondStat) => secondStat.modifiedTime - firstStat.modifiedTime);
-  if (skillFileStats.length > 0) {
-    return path.join(SKILL_OUTPUT_DIRECTORY, skillFileStats[0].fileName);
-  } else {
-    throw new Error(`No skill file found in '${SKILL_OUTPUT_DIRECTORY}'`);
-  }
-}
-
-async function fetchPreviousSkillFiles(driveClient: DriveClient): Promise<Array<DriveFile>> {
-  const response = await driveClient.files.list({
+async function fetchPreviousSkillFiles(client: DriveClient): Promise<Array<DriveFile>> {
+  const response = await client.files.list({
     q: `'${DRIVE_MAIN_SKILL_FOLDER_ID}' in parents and trashed = false`,
     fields: "files(id, name)"
   });
@@ -59,23 +45,40 @@ async function fetchPreviousSkillFiles(driveClient: DriveClient): Promise<Array<
   return skillFiles;
 }
 
-async function uploadSkillFile(driveClient: DriveClient, skillFilePath: string): Promise<void> {
-  const fileName = path.basename(skillFilePath);
-  await driveClient.files.create({
+async function uploadSkillFile(client: DriveClient): Promise<void> {
+  const fileName = await getSuffixedSkillFileName();
+  await client.files.create({
     requestBody: {name: fileName, parents: [DRIVE_MAIN_SKILL_FOLDER_ID]},
-    media: {mimeType: "application/zip", body: createReadStream(skillFilePath)}
+    media: {mimeType: "application/zip", body: createReadStream(SKILL_OUTPUT_PATH)}
   });
   console.log(`[upload] uploaded skill file: ${fileName}`);
 }
 
-async function moveSkillFileToOlder(driveClient: DriveClient, file: DriveFile): Promise<void> {
-  await driveClient.files.update({
+async function moveOldSkillFile(client: DriveClient, file: DriveFile): Promise<void> {
+  await client.files.update({
     fileId: file.id,
     addParents: DRIVE_OLDER_SKILL_FOLDER_ID,
     removeParents: DRIVE_MAIN_SKILL_FOLDER_ID
   });
-  console.log(`[upload] moved previous skill file to older: ${file.name}`);
+  console.log(`[upload] moved old skill file: ${file.name}`);
 }
 
 type DriveFile = {id: string, name: string};
 type DriveClient = ReturnType<typeof drive>;
+
+async function getDictionary(): Promise<Dictionary> {
+  const json = await fs.readFile(DICTIONARY_OUTPUT_PATH, "utf8");
+  const dictionary = readDictionary(json);
+  return dictionary;
+}
+
+async function getSuffixedSkillFileName(): Promise<string> {
+  const dictionary = await getDictionary();
+  const fileSuffix = getFileSuffix(dictionary);
+  return `${SKILL_NAME}${fileSuffix}.skill`;
+}
+
+function getFileSuffix(dictionary: Dictionary): string {
+  const hairia = NewHairianDate.current().getHairia();
+  return `-h${hairia}-w${dictionary.words.length}`;
+}

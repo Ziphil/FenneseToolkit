@@ -1,18 +1,17 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 
 import {mkdir, writeFile} from "fs/promises";
-import {dirname} from "path";
-import {ZPDIC_API_KEY} from "../constant";
+import path from "path";
+import {ZPDIC_API_KEY} from "../constant/env";
+import {DICTIONARY_OUTPUT_PATH} from "../constant/setting";
 
-
-const OUTPUT_PATH = "out/dictionary.zpdc";
 
 export async function execute(): Promise<void> {
   const rawWords = await fetchAllRawWords();
   const rawDictionary = {version: 1, words: rawWords};
   const json = JSON.stringify(rawDictionary);
-  await mkdir(dirname(OUTPUT_PATH), {recursive: true});
-  await writeFile(OUTPUT_PATH, json, {encoding: "utf-8"});
+  await mkdir(path.dirname(DICTIONARY_OUTPUT_PATH), {recursive: true});
+  await writeFile(DICTIONARY_OUTPUT_PATH, json, {encoding: "utf-8"});
   console.log("[fetch] done");
 }
 

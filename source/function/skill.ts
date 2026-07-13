@@ -4,14 +4,10 @@ import AdmZip from "adm-zip";
 import fs from "fs/promises";
 import {Dictionary, readDictionary, writeDictionary} from "ogorasso";
 import path from "path";
-import {NewHairianDate} from "talqis";
-import {CLAUDE_GLOBAL_SKILL_PATH} from "../constant";
+import {CLAUDE_GLOBAL_SKILL_PATH} from "../constant/env";
+import {DICTIONARY_OUTPUT_PATH, SKILL_NAME, SKILL_OUTPUT_PATH} from "../constant/setting";
 import {execute as fetchDictionary} from "./fetch";
 
-
-const DICTIONARY_INPUT_PATH = "out/dictionary.zpdc";
-export const SKILL_OUTPUT_DIRECTORY = "out/skill/";
-const SKILL_NAME = "fennese-dictionary";
 
 export type SkillOptions = {
   fetch: boolean
@@ -22,17 +18,10 @@ export async function execute(options: SkillOptions): Promise<void> {
     await fetchDictionary();
   }
   const dictionary = await getDictionary();
-  const fileSuffix = getFileSuffix(dictionary);
   await updateClaudeSkillDictionary(dictionary);
   await updateClaudeSkillDocument();
-  await packageClaudeSkill(fileSuffix);
+  await packageClaudeSkill();
   console.log("[skill] done");
-}
-
-async function serializeDictionary(dictionary: Dictionary, fileSuffix: string): Promise<void> {
-  const output = writeDictionary(dictionary);
-  await fs.mkdir(SKILL_OUTPUT_DIRECTORY, {recursive: true});
-  await fs.writeFile(path.join(SKILL_OUTPUT_DIRECTORY, `dictionary${fileSuffix}.fndc`), output);
 }
 
 async function updateClaudeSkillDictionary(dictionary: Dictionary): Promise<void> {
@@ -50,24 +39,19 @@ async function updateClaudeSkillDocument(): Promise<void> {
   await fs.writeFile(skillDocumentPath, updatedSkillDocument);
 }
 
-async function packageClaudeSkill(fileSuffix: string): Promise<void> {
+async function packageClaudeSkill(): Promise<void> {
   const skillDirectory = path.join(CLAUDE_GLOBAL_SKILL_PATH, SKILL_NAME);
   const zip = new AdmZip();
   zip.addLocalFolder(skillDirectory, SKILL_NAME);
-  await fs.mkdir(SKILL_OUTPUT_DIRECTORY, {recursive: true});
-  await zip.writeZipPromise(path.join(SKILL_OUTPUT_DIRECTORY, `${SKILL_NAME}${fileSuffix}.skill`));
-  console.log(`[skill] created skill file: ${SKILL_NAME}${fileSuffix}.skill`);
+  await fs.mkdir(path.dirname(SKILL_OUTPUT_PATH), {recursive: true});
+  await zip.writeZipPromise(SKILL_OUTPUT_PATH);
+  console.log(`[skill] created skill file: ${SKILL_NAME}.skill`);
 }
 
 async function getDictionary(): Promise<Dictionary> {
-  const json = await fs.readFile(DICTIONARY_INPUT_PATH, "utf8");
+  const json = await fs.readFile(DICTIONARY_OUTPUT_PATH, "utf8");
   const dictionary = readDictionary(json);
   return dictionary;
-}
-
-function getFileSuffix(dictionary: Dictionary): string {
-  const hairia = NewHairianDate.current().getHairia();
-  return `-h${hairia}-w${dictionary.words.length}`;
 }
 
 function getCurrentDateString(): string {

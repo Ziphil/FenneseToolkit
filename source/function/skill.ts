@@ -10,7 +10,7 @@ import {execute as fetchDictionary} from "./fetch";
 
 
 const DICTIONARY_INPUT_PATH = "out/dictionary.zpdc";
-const SKILL_OUTPUT_DIRECTORY = "out/skill/";
+export const SKILL_OUTPUT_DIRECTORY = "out/skill/";
 const SKILL_NAME = "fennese-dictionary";
 
 export type SkillOptions = {

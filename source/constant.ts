@@ -15,3 +15,8 @@ injectEnv([{
 
 export const ZPDIC_API_KEY = process.env["ZPDIC_API_KEY"] ?? "";
 export const CLAUDE_GLOBAL_SKILL_PATH = process.env["CLAUDE_GLOBAL_SKILL_PATH"] ?? "";
+export const GOOGLE_CLIENT_ID = process.env["GOOGLE_CLIENT_ID"] ?? "";
+export const GOOGLE_CLIENT_SECRET = process.env["GOOGLE_CLIENT_SECRET"] ?? "";
+export const GOOGLE_REFRESH_TOKEN = process.env["GOOGLE_REFRESH_TOKEN"] ?? "";
+export const DRIVE_MAIN_SKILL_FOLDER_ID = process.env["DRIVE_MAIN_SKILL_FOLDER_ID"] ?? "";
+export const DRIVE_OLDER_SKILL_FOLDER_ID = process.env["DRIVE_OLDER_SKILL_FOLDER_ID"] ?? "";

@@ -13,7 +13,6 @@ export async function updateSkill(): Promise<void> {
   const dictionary = await getDictionary();
   await updateSkillDictionary(dictionary);
   await updateSkillDocument();
-  await packageSkill();
   console.log("[skill] done");
 }
 
@@ -32,7 +31,7 @@ async function updateSkillDocument(): Promise<void> {
   await fs.writeFile(skillDocumentPath, updatedSkillDocument);
 }
 
-async function packageSkill(): Promise<void> {
+export async function packageSkill(): Promise<void> {
   const skillDirectory = path.join(CLAUDE_GLOBAL_SKILL_PATH, SKILL_NAME);
   const zip = new AdmZip();
   zip.addLocalFolder(skillDirectory, SKILL_NAME);

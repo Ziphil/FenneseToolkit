@@ -1,8 +1,9 @@
 //
 
-import {Text, useInput} from "ink";
+import {useInput} from "ink";
 import {ReactElement, Suspense} from "react";
 import {useDictionaryVersion} from "../hook/dictionary";
+import {LoadingView} from "./loading-view/loading-view";
 import {Main} from "./main/main";
 
 
@@ -15,7 +16,7 @@ export const Root = function (
   });
 
   return (
-    <Suspense key={dictionaryVersion} fallback={<Text dimColor={true}>LOADING</Text>}>
+    <Suspense key={dictionaryVersion} fallback={<LoadingView/>}>
       <Main/>
     </Suspense>
   );

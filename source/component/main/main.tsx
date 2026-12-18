@@ -1,11 +1,11 @@
 //
 
 import {Box, Spacer, Text, useInput, useWindowSize} from "ink";
-import {ReactElement, useState} from "react";
-import {updateSkill} from "source/function/update-skill";
-import {uploadSkill} from "source/function/upload-skill";
+import Spinner from "ink-spinner";
+import {ReactElement, useCallback, useState} from "react";
 import {updateDictionaryFromZpdic} from "../../function/fetch";
 import {useDictionary} from "../../hook/dictionary";
+import {UploadSkillPane} from "../upload-skill-pane/upload-skill-pane";
 import {MainItem} from "./main-item";
 
 
@@ -16,41 +16,67 @@ export const Main = function (
   const {rows: rowCount} = useWindowSize();
 
   const [index, setIndex] = useState(0);
+  const [activeSpec, setActiveSpec] = useState<ActiveSpec | null>(null);
+
+  const handleComplete = useCallback(function (): void {
+    setActiveSpec(null);
+  }, []);
 
   useInput((input, key) => {
-    if (key.upArrow) {
-      setIndex((index) => (index - 1 + 3) % 3);
-    } else if (key.downArrow) {
-      setIndex((index) => (index + 1 + 3) % 3);
-    } else if (key.return) {
-      executeCommand(index);
+    if (activeSpec === null) {
+      if (key.upArrow) {
+        setIndex((index) => (index - 1 + 3) % 3);
+      } else if (key.downArrow) {
+        setIndex((index) => (index + 1 + 3) % 3);
+      } else if (key.return) {
+        if (index !== 2) {
+          const key = Date.now().toString();
+          setActiveSpec({index, key});
+        } else {
+          updateDictionaryFromZpdic();
+        }
+      }
+    }
+  });
+
+  useInput((input, key) => {
+    if (key.escape) {
+      setActiveSpec(null);
     }
   });
 
   return (
-    <Box height={rowCount} flexDirection="row">
-      <Box paddingX={1} flexDirection="column" borderStyle="single" flexGrow={0} flexShrink={0}>
-        <MainItem active={index === 0}>Claude スキルの更新</MainItem>
-        <MainItem active={index === 1}>例文生成</MainItem>
-        <Spacer/>
-        <MainItem active={index === 2}>辞書の再取得</MainItem>
+    <>
+      <Box height={rowCount - 1} flexDirection="row">
+        <Box paddingX={1} flexDirection="column" borderStyle="single" borderColor="white" flexGrow={0} flexShrink={0}>
+          <MainItem selected={index === 0}>Claude スキルの更新</MainItem>
+          <MainItem selected={index === 1}>例文生成</MainItem>
+          <Spacer/>
+          <MainItem selected={index === 2}>辞書の再取得</MainItem>
+        </Box>
+        <Box paddingX={1} flexDirection="column" borderStyle="single" borderColor={activeSpec === null ? "white" : "whiteBright"} flexGrow={1} flexShrink={1}>
+          {(activeSpec !== null) ? (
+            (activeSpec.index === 0) ? (
+              <UploadSkillPane onComplete={handleComplete}/>
+            ) : (activeSpec.index === 1) ? (
+              <Text><Spinner type="dots"/></Text>
+            ) : (
+              <Box/>
+            )
+          ) : null}
+        </Box>
       </Box>
-      <Box paddingX={1} flexDirection="column" borderStyle="double" flexGrow={1} flexShrink={1}>
-        <Text>メイン画面</Text>
-        <Text dimColor={true}>{dictionary.words.length} 語</Text>
+      <Box paddingX={1} columnGap={2} flexDirection="row">
+        <Text dimColor={true}>{dictionary.words.length} 語基</Text>
+        <Text dimColor={true}>{dictionary.roots.length} 語根</Text>
       </Box>
-    </Box>
+    </>
   );
 
 };
 
 
-async function executeCommand(index: number): Promise<void> {
-  if (index === 0) {
-    await updateSkill();
-    await uploadSkill();
-  } else if (index === 1) {
-  } else if (index === 2) {
-    await updateDictionaryFromZpdic();
-  }
-}
+type ActiveSpec = {
+  index: number,
+  key: string
+};

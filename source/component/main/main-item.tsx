@@ -5,17 +5,17 @@ import {ReactElement} from "react";
 
 
 export const MainItem = function ({
-  active,
+  selected,
   children
 }: {
-  active: boolean,
+  selected: boolean,
   children: string
 }): ReactElement {
 
   return (
     <Box columnGap={1} flexDirection="row">
-      <Text color={(active) ? "green" : "white"}>{(active) ? "❯" : " "}</Text>
-      <Text color={(active) ? "green" : "white"}>{children}</Text>
+      <Text color={(selected) ? "cyan" : "white"}>{(selected) ? "❯" : " "}</Text>
+      <Text color={(selected) ? "cyan" : "white"}>{children}</Text>
     </Box>
   );
 

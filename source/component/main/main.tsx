@@ -1,0 +1,34 @@
+//
+
+import {Box, Text, useInput, useWindowSize} from "ink";
+import {ReactElement, useState} from "react";
+import {MainItem} from "./main-item";
+
+
+export const Main = function (
+): ReactElement {
+
+  const [index, setIndex] = useState(0);
+  const {rows: rowCount} = useWindowSize();
+
+  useInput((input, key) => {
+    if (key.upArrow) {
+      setIndex((index) => (index - 1 + 2) % 2);
+    } else if (key.downArrow) {
+      setIndex((index) => (index + 1 + 2) % 2);
+    }
+  });
+
+  return (
+    <Box height={rowCount} flexDirection="row">
+      <Box paddingX={1} flexDirection="column" borderStyle="single" flexGrow={0} flexShrink={0}>
+        <MainItem active={index === 0}>辞書の再取得</MainItem>
+        <MainItem active={index === 1}>Claude スキルの更新</MainItem>
+      </Box>
+      <Box paddingX={1} flexDirection="column" borderStyle="double" flexGrow={1} flexShrink={1}>
+        <Text>メイン画面</Text>
+      </Box>
+    </Box>
+  );
+
+};

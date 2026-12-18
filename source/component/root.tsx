@@ -1,7 +1,8 @@
 //
 
-import {Box, Text, useInput} from "ink";
-import {ReactElement} from "react";
+import {Text, useInput} from "ink";
+import {ReactElement, Suspense} from "react";
+import {Main} from "./main/main";
 
 
 export const Root = function (
@@ -11,10 +12,9 @@ export const Root = function (
   });
 
   return (
-    <Box flexDirection="column">
-      <Text color="green">Hello, world!</Text>
-      <Text dimColor={true}>Ctrl+C で終了します。</Text>
-    </Box>
+    <Suspense fallback={<Text dimColor={true}>LOADING</Text>}>
+      <Main/>
+    </Suspense>
   );
 
 };

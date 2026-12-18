@@ -8,21 +8,33 @@ import {ANTHROPIC_API_KEY} from "../constant/env";
 import {getDictionary} from "../hook/dictionary";
 
 
-type ExampleSentence = {
+export type ExampleProposal = {
   japanese: string,
   english: string,
   spanish: string
 };
-
-type ExampleSentenceSpec = {
+export type ExampleProposalSource = {
   word: Word,
   section: Section,
-  equivalent: Equivalent,
-  sentences: Array<ExampleSentence>
+  equivalent: Equivalent
 };
 
+export async function generateExampleProposalsWithSource(): Promise<[Array<ExampleProposal>, ExampleProposalSource]> {
+  const dictionary = await getDictionary();
+  const candidateWords = dictionary.words.filter((word) => word.sections.some(hasCandidateEquivalent));
+  if (candidateWords.length > 0) {
+    const word = pickRandom(candidateWords);
+    const section = pickRandom(word.sections.filter(hasCandidateEquivalent));
+    const equivalent = pickRandom(getCandidateEquivalents(section));
+    const proposals = createDummyExampleProposals();
+    return [proposals, {word, section, equivalent}];
+  } else {
+    throw new Error("no word with visible equivalents found");
+  }
+}
+
 const SCHEMA = z.object({
-  sentences: z.array(z.object({
+  proposals: z.array(z.object({
     japanese: z.string(),
     english: z.string(),
     spanish: z.string()
@@ -50,30 +62,11 @@ const SYSTEM_PROMPT = `
 - 英語はイギリス英語、スペイン語はスペインのスペイン語で訳す。
 
 出力のフォーマット:
-- sentences 配列に、10 個の例文を A2 レベルの 5 文→ B1 レベルの 5 文の順に並べる。
+- proposals 配列に、10 個の例文を A2 レベルの 5 文→ B1 レベルの 5 文の順に並べる。
 - 各要素の japanese に日本語の文を、english に英語訳を、spanish にスペイン語訳を入れる。
 `.trim();
 
-export async function execute(): Promise<void> {
-  const spec = await generateRandomExampleSentenceSpec();
-  console.log(formatExampleSentenceSpec(spec));
-}
-
-export async function generateRandomExampleSentenceSpec(): Promise<ExampleSentenceSpec> {
-  const dictionary = await getDictionary();
-  const candidateWords = dictionary.words.filter((word) => word.sections.some(hasCandidateEquivalent));
-  if (candidateWords.length > 0) {
-    const word = pickRandom(candidateWords);
-    const section = pickRandom(word.sections.filter(hasCandidateEquivalent));
-    const equivalent = pickRandom(getCandidateEquivalents(section));
-    const sentences = await generateExampleSentences(equivalent);
-    return {word, section, equivalent, sentences};
-  } else {
-    throw new Error("no word with visible equivalents found");
-  }
-}
-
-async function generateExampleSentences(equivalent: Equivalent): Promise<Array<ExampleSentence>> {
+async function generateExampleProposals(equivalent: Equivalent): Promise<Array<ExampleProposal>> {
   const client = new Anthropic({apiKey: ANTHROPIC_API_KEY});
   const response = await client.beta.messages.parse({
     "model": "claude-opus-5-5",
@@ -88,10 +81,19 @@ async function generateExampleSentences(equivalent: Equivalent): Promise<Array<E
     "messages": [{"role": "user", "content": createUserPrompt(equivalent)}]
   });
   if (response["stop_reason"] !== "refusal" && response["parsed_output"] !== null) {
-    return response["parsed_output"].sentences;
+    return response["parsed_output"].proposals;
   } else {
-    throw new Error(`failed to generate example sentences (stop reason: ${response.stop_reason})`);
+    throw new Error(`failed to generate example sentences (stop reason: ${response["stop_reason"]})`);
   }
+}
+
+function createDummyExampleProposals(): Array<ExampleProposal> {
+  const proposals = Array.from({length: 10}, (dummy, index) => ({
+    japanese: `ダミーの例文 ${index + 1}: 医者は私の背中を注意深く調べて、特に問題はないと言いました。`,
+    english: `Dummy sentence ${index + 1}: The doctor examined my back carefully and said that there was no particular problem.`,
+    spanish: `Frase de prueba ${index + 1}: El médico examinó mi espalda con cuidado y dijo que no había ningún problema en particular.`
+  }));
+  return proposals;
 }
 
 function createUserPrompt(equivalent: Equivalent): string {
@@ -113,16 +115,4 @@ function getCandidateEquivalents(section: Section): Array<Equivalent> {
 
 function pickRandom<T>(items: ReadonlyArray<T>): T {
   return items[Math.floor(Math.random() * items.length)];
-}
-
-function formatExampleSentenceSpec(spec: ExampleSentenceSpec): string {
-  const zpdicUrl = `https://zpdic.ziphil.com/dictionary/fennese?kind=exact&number=${spec.word.number}`;
-  const titleString = (spec.equivalent.titles.length > 0) ? `〈${spec.equivalent.titles.join(", ")}〉 ` : "";
-  const lines = [`${spec.word.spelling} (${zpdicUrl})`, `  ${titleString}${spec.equivalent.terms.join(", ")}`];
-  for (const [index, sentence] of spec.sentences.entries()) {
-    lines.push(`${index + 1}. ${sentence.japanese}`);
-    lines.push(`  EN: ${sentence.english}`);
-    lines.push(`  ES: ${sentence.spanish}`);
-  }
-  return lines.join("\n");
 }

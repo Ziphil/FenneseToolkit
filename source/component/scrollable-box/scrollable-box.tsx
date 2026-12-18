@@ -1,8 +1,8 @@
 //
 
-import {Key, useInput} from "ink";
+import {Box, DOMElement, Key, useBoxMetrics, useInput} from "ink";
 import {ScrollView, ScrollViewRef} from "ink-scroll-view";
-import {ReactElement, ReactNode, useRef} from "react";
+import {ReactElement, ReactNode, useEffect, useRef} from "react";
 
 
 export const ScrollableBox = function ({
@@ -12,6 +12,12 @@ export const ScrollableBox = function ({
 }): ReactElement {
 
   const scrollViewRef = useRef<ScrollViewRef>(null);
+  const contentRef = useRef<DOMElement>(null);
+  const {height: contentHeight} = useBoxMetrics(contentRef);
+
+  useEffect(() => {
+    scrollViewRef.current?.remeasureItem(0);
+  }, [contentHeight]);
 
   useInput((input, key) => {
     const scrollView = scrollViewRef.current;
@@ -26,7 +32,9 @@ export const ScrollableBox = function ({
 
   return (
     <ScrollView ref={scrollViewRef} flexGrow={1}>
-      {children}
+      <Box key="content" ref={contentRef} flexDirection="column">
+        {children}
+      </Box>
     </ScrollView>
   );
 

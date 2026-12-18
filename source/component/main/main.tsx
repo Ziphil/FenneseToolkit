@@ -1,12 +1,12 @@
 //
 
 import {Box, Spacer, Text, useInput, useWindowSize} from "ink";
-import Spinner from "ink-spinner";
 import {ReactElement, useCallback, useState} from "react";
 import {updateDictionaryFromZpdic} from "../../function/fetch";
 import {useDictionary} from "../../hook/dictionary";
-import {ScrollableBox} from "../scrollable-box/scrollable-box";
-import {UploadSkillPane} from "../upload-skill-pane/upload-skill-pane";
+import {GenerateExampleProposalsPane} from "../generate-example-proposals-pane";
+import {ScrollableBox} from "../scrollable-box";
+import {UploadSkillPane} from "../upload-skill-pane";
 import {MainItem} from "./main-item";
 
 
@@ -61,7 +61,7 @@ export const Main = function (
               {(activeSpec.index === 0) ? (
                 <UploadSkillPane key="uploadSkill" onComplete={handleComplete}/>
               ) : (activeSpec.index === 1) ? (
-                <Text key="example"><Spinner type="dots"/></Text>
+                <GenerateExampleProposalsPane key="generateExampleProposals" onComplete={handleComplete}/>
               ) : (
                 <Box key="empty"/>
               )}

@@ -3,8 +3,8 @@
 import {useInput} from "ink";
 import {ReactElement, Suspense} from "react";
 import {useDictionaryVersion} from "../hook/dictionary";
-import {LoadingView} from "./loading-view/loading-view";
-import {Main} from "./main/main";
+import {LoadingView} from "./loading-view";
+import {Main} from "./main";
 
 
 export const Root = function (

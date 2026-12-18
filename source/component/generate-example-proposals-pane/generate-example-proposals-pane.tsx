@@ -42,7 +42,9 @@ export const GenerateExampleProposalsPane = function ({
           </Box>
         </>
       ) : (
-        <LoadingView/>
+        <LoadingView>
+          例文を生成中
+        </LoadingView>
       )}
     </Box>
   );

@@ -14,8 +14,8 @@ export const MainItem = function ({
 
   return (
     <Box columnGap={1} flexDirection="row">
-      <Text color={(selected) ? "cyan" : "white"}>{(selected) ? "❯" : " "}</Text>
-      <Text color={(selected) ? "cyan" : "white"}>{children}</Text>
+      <Text color={(selected) ? "cyan" : "gray"}>{(selected) ? "❯" : " "}</Text>
+      <Text color={(selected) ? "cyan" : "gray"}>{children}</Text>
     </Box>
   );
 

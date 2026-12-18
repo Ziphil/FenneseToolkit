@@ -14,7 +14,7 @@ export const GenerateExampleProposalsPaneItem = function ({
 }): ReactElement {
 
   return (
-    <Box paddingX={1} flexDirection="column" borderStyle="round">
+    <Box paddingX={1} flexDirection="column" borderStyle="round" borderColor="gray">
       <Box columnGap={1} flexDirection="row">
         <Box flexShrink={0}>
           <Text inverse={true}>{` ${(index + 1) % 10} `}</Text>

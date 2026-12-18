@@ -42,20 +42,24 @@ export const Main = function (
 
   useInput((input, key) => {
     if (key.escape) {
-      setActiveSpec(null);
+      if (activeSpec !== null) {
+        setActiveSpec(null);
+      } else {
+        process.exit(0);
+      }
     }
   });
 
   return (
     <>
       <Box height={rowCount - 1} flexDirection="row">
-        <Box paddingX={1} flexDirection="column" borderStyle="single" borderColor="white" flexGrow={0} flexShrink={0}>
+        <Box paddingX={1} flexDirection="column" borderStyle="single" borderColor="gray" flexGrow={0} flexShrink={0}>
           <MainItem selected={index === 0}>Claude スキルの更新</MainItem>
           <MainItem selected={index === 1}>例文生成</MainItem>
           <Spacer/>
           <MainItem selected={index === 2}>辞書の再取得</MainItem>
         </Box>
-        <Box paddingX={1} flexDirection="column" borderStyle="single" borderColor={activeSpec === null ? "white" : "whiteBright"} flexGrow={1} flexShrink={1}>
+        <Box paddingX={1} flexDirection="column" borderStyle="single" borderColor={(activeSpec === null) ? "gray" : "whiteBright"} flexGrow={1} flexShrink={1}>
           {(activeSpec !== null) ? (
             <ScrollableBox key={activeSpec.key}>
               {(activeSpec.index === 0) ? (
@@ -69,8 +73,9 @@ export const Main = function (
           ) : null}
         </Box>
       </Box>
-      <Box paddingX={1} columnGap={2} flexDirection="row">
+      <Box paddingX={1} columnGap={1} flexDirection="row">
         <Text dimColor={true}>{dictionary.words.length} 語基</Text>
+        <Text dimColor={true}>·</Text>
         <Text dimColor={true}>{dictionary.roots.length} 語根</Text>
       </Box>
     </>

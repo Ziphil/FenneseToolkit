@@ -5,6 +5,7 @@ import Spinner from "ink-spinner";
 import {ReactElement, useCallback, useState} from "react";
 import {updateDictionaryFromZpdic} from "../../function/fetch";
 import {useDictionary} from "../../hook/dictionary";
+import {ScrollableBox} from "../scrollable-box/scrollable-box";
 import {UploadSkillPane} from "../upload-skill-pane/upload-skill-pane";
 import {MainItem} from "./main-item";
 
@@ -56,13 +57,15 @@ export const Main = function (
         </Box>
         <Box paddingX={1} flexDirection="column" borderStyle="single" borderColor={activeSpec === null ? "white" : "whiteBright"} flexGrow={1} flexShrink={1}>
           {(activeSpec !== null) ? (
-            (activeSpec.index === 0) ? (
-              <UploadSkillPane onComplete={handleComplete}/>
-            ) : (activeSpec.index === 1) ? (
-              <Text><Spinner type="dots"/></Text>
-            ) : (
-              <Box/>
-            )
+            <ScrollableBox key={activeSpec.key}>
+              {(activeSpec.index === 0) ? (
+                <UploadSkillPane key="uploadSkill" onComplete={handleComplete}/>
+              ) : (activeSpec.index === 1) ? (
+                <Text key="example"><Spinner type="dots"/></Text>
+              ) : (
+                <Box key="empty"/>
+              )}
+            </ScrollableBox>
           ) : null}
         </Box>
       </Box>

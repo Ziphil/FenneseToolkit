@@ -13,7 +13,7 @@ export const LoadingView = function ({
 
   return (
     <Box columnGap={1} flexDirection="row">
-      <Text dimColor={true}><Spinner type="dots"/></Text>
+      <Text dimColor={true}><Spinner type="line"/></Text>
       <Text dimColor={true}>{children}</Text>
     </Box>
   );

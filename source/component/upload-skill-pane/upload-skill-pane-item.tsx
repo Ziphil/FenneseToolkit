@@ -17,7 +17,7 @@ export const UploadSkillPaneItem = function ({
 
   return (
     <Box columnGap={1} flexDirection="row">
-      <Text color={color}>{(status === "completed") ? "√" : (status === "processing") ? <Spinner type="dots"/> : " "}</Text>
+      <Text color={color}>{(status === "completed") ? "√" : (status === "processing") ? <Spinner type="line"/> : " "}</Text>
       <Text color={color}>{children}</Text>
     </Box>
   );

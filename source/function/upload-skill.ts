@@ -41,7 +41,6 @@ async function uploadSkillFile(client: DriveClient): Promise<void> {
     requestBody: {name: fileName, parents: [DRIVE_MAIN_SKILL_FOLDER_ID]},
     media: {mimeType: "application/zip", body: createReadStream(SKILL_OUTPUT_PATH)}
   });
-  console.log(`[upload] uploaded skill file: ${fileName}`);
 }
 
 async function moveOldSkillFile(client: DriveClient, file: DriveFile): Promise<void> {
@@ -50,7 +49,6 @@ async function moveOldSkillFile(client: DriveClient, file: DriveFile): Promise<v
     addParents: DRIVE_OLDER_SKILL_FOLDER_ID,
     removeParents: DRIVE_MAIN_SKILL_FOLDER_ID
   });
-  console.log(`[upload] moved old skill file: ${file.name}`);
 }
 
 type DriveFile = {id: string, name: string};

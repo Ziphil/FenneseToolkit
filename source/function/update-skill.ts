@@ -13,7 +13,6 @@ export async function updateSkill(): Promise<void> {
   const dictionary = await getDictionary();
   await updateSkillDictionary(dictionary);
   await updateSkillDocument();
-  console.log("[skill] done");
 }
 
 async function updateSkillDictionary(dictionary: Dictionary): Promise<void> {
@@ -37,7 +36,6 @@ export async function packageSkill(): Promise<void> {
   zip.addLocalFolder(skillDirectory, SKILL_NAME);
   await fs.mkdir(path.dirname(SKILL_OUTPUT_PATH), {recursive: true});
   await zip.writeZipPromise(SKILL_OUTPUT_PATH);
-  console.log(`[skill] created skill file: ${SKILL_NAME}.skill`);
 }
 
 function getCurrentDateString(): string {

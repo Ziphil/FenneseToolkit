@@ -14,6 +14,7 @@ injectEnv([{
 }]);
 
 export const ZPDIC_API_KEY = process.env["ZPDIC_API_KEY"] ?? "";
+export const ANTHROPIC_API_KEY = process.env["ANTHROPIC_API_KEY"] ?? "";
 export const CLAUDE_GLOBAL_SKILL_PATH = process.env["CLAUDE_GLOBAL_SKILL_PATH"] ?? "";
 export const GOOGLE_CLIENT_ID = process.env["GOOGLE_CLIENT_ID"] ?? "";
 export const GOOGLE_CLIENT_SECRET = process.env["GOOGLE_CLIENT_SECRET"] ?? "";

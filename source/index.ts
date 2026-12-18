@@ -1,6 +1,7 @@
 //
 
 import {Command} from "commander";
+import {execute as executeExample} from "./function/example";
 import {execute as executeFetch} from "./function/fetch";
 import {execute as executeRandom} from "./function/random";
 import {execute as executeSkill} from "./function/skill";
@@ -29,6 +30,10 @@ async function execute(): Promise<void> {
     .summary("フェンナ語辞書からランダムに単語を抽出して表示します。")
     .option("--count <count>", "抽出する単語の個数を指定します。", (value) => +value, 1)
     .action((options) => executeRandom(options));
+  program
+    .command("example")
+    .summary("フェンナ語辞書からランダムに単語を選び、その訳語を含む例文を Claude で生成します。")
+    .action(() => executeExample());
   console.log("");
   program.parse(process.argv);
 }

@@ -26,7 +26,7 @@ export async function generateExampleProposalsWithSource(): Promise<[Array<Examp
     const word = pickRandom(candidateWords);
     const section = pickRandom(word.sections.filter(hasCandidateEquivalent));
     const equivalent = pickRandom(getCandidateEquivalents(section));
-    const proposals = createDummyExampleProposals();
+    const proposals = await generateExampleProposals(equivalent);
     return [proposals, {word, section, equivalent}];
   } else {
     throw new Error("no word with visible equivalents found");
@@ -85,15 +85,6 @@ async function generateExampleProposals(equivalent: Equivalent): Promise<Array<E
   } else {
     throw new Error(`failed to generate example sentences (stop reason: ${response["stop_reason"]})`);
   }
-}
-
-function createDummyExampleProposals(): Array<ExampleProposal> {
-  const proposals = Array.from({length: 10}, (dummy, index) => ({
-    japanese: `ダミーの例文 ${index + 1}: 医者は私の背中を注意深く調べて、特に問題はないと言いました。`,
-    english: `Dummy sentence ${index + 1}: The doctor examined my back carefully and said that there was no particular problem.`,
-    spanish: `Frase de prueba ${index + 1}: El médico examinó mi espalda con cuidado y dijo que no había ningún problema en particular.`
-  }));
-  return proposals;
 }
 
 function createUserPrompt(equivalent: Equivalent): string {

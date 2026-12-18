@@ -22,8 +22,6 @@ export const UploadSkillPane = function ({
     setProgress(2);
     await uploadSkill();
     setProgress(3);
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    onComplete();
   }, []);
 
   useEffect(() => {

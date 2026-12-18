@@ -16,7 +16,7 @@ export const Main = function (
   const dictionary = useDictionary();
   const {rows: rowCount} = useWindowSize();
 
-  const [index, setIndex] = useState(0);
+  const [selectedIndex, setSelectedIndex] = useState(0);
   const [activeSpec, setActiveSpec] = useState<ActiveSpec | null>(null);
 
   const handleComplete = useCallback(function (): void {
@@ -26,13 +26,13 @@ export const Main = function (
   useInput((input, key) => {
     if (activeSpec === null) {
       if (key.upArrow) {
-        setIndex((index) => (index - 1 + 3) % 3);
+        setSelectedIndex((index) => (index - 1 + 3) % 3);
       } else if (key.downArrow) {
-        setIndex((index) => (index + 1 + 3) % 3);
+        setSelectedIndex((index) => (index + 1 + 3) % 3);
       } else if (key.return) {
-        if (index !== 2) {
+        if (selectedIndex !== 2) {
           const key = Date.now().toString();
-          setActiveSpec({index, key});
+          setActiveSpec({index: selectedIndex, key});
         } else {
           updateDictionaryFromZpdic();
         }
@@ -54,10 +54,10 @@ export const Main = function (
     <>
       <Box height={rowCount - 1} flexDirection="row">
         <Box paddingX={1} flexDirection="column" borderStyle="single" borderColor="gray" flexGrow={0} flexShrink={0}>
-          <MainItem selected={index === 0}>Claude スキルの更新</MainItem>
-          <MainItem selected={index === 1}>例文生成</MainItem>
+          <MainItem selected={selectedIndex === 0}>Claude スキルの更新</MainItem>
+          <MainItem selected={selectedIndex === 1}>例文生成</MainItem>
           <Spacer/>
-          <MainItem selected={index === 2}>辞書の再取得</MainItem>
+          <MainItem selected={selectedIndex === 2}>辞書の再取得</MainItem>
         </Box>
         <Box paddingX={1} flexDirection="column" borderStyle="single" borderColor={(activeSpec === null) ? "gray" : "whiteBright"} flexGrow={1} flexShrink={1}>
           {(activeSpec !== null) ? (

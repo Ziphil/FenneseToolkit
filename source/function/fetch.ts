@@ -1,18 +1,26 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 
 import {mkdir, writeFile} from "fs/promises";
+import {Dictionary, readDictionary} from "ogorasso";
 import path from "path";
 import {ZPDIC_API_KEY} from "../constant/env";
 import {DICTIONARY_OUTPUT_PATH} from "../constant/setting";
+import {updateDictionary} from "../hook/dictionary";
 
 
-export async function execute(): Promise<void> {
+export function execute(): Promise<Dictionary> {
+  return updateDictionary(fetchDictionary());
+}
+
+async function fetchDictionary(): Promise<Dictionary> {
   const rawWords = await fetchAllRawWords();
   const rawDictionary = {version: 1, words: rawWords};
   const json = JSON.stringify(rawDictionary);
   await mkdir(path.dirname(DICTIONARY_OUTPUT_PATH), {recursive: true});
   await writeFile(DICTIONARY_OUTPUT_PATH, json, {encoding: "utf-8"});
   console.log("[fetch] done");
+  const dictionary = readDictionary(json);
+  return dictionary;
 }
 
 async function fetchAllRawWords(): Promise<Array<unknown>> {

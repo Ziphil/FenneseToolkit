@@ -2,20 +2,28 @@
 
 import {Box, Spacer, Text, useInput, useWindowSize} from "ink";
 import {ReactElement, useState} from "react";
+import {execute as executeFetch} from "../../function/fetch";
+import {useDictionary} from "../../hook/dictionary";
 import {MainItem} from "./main-item";
 
 
 export const Main = function (
 ): ReactElement {
 
-  const [index, setIndex] = useState(0);
+  const dictionary = useDictionary();
   const {rows: rowCount} = useWindowSize();
+
+  const [index, setIndex] = useState(0);
 
   useInput((input, key) => {
     if (key.upArrow) {
       setIndex((index) => (index - 1 + 3) % 3);
     } else if (key.downArrow) {
       setIndex((index) => (index + 1 + 3) % 3);
+    } else if (key.return) {
+      if (index === 2) {
+        executeFetch();
+      }
     }
   });
 
@@ -29,6 +37,7 @@ export const Main = function (
       </Box>
       <Box paddingX={1} flexDirection="column" borderStyle="double" flexGrow={1} flexShrink={1}>
         <Text>メイン画面</Text>
+        <Text dimColor={true}>{dictionary.words.length} 語</Text>
       </Box>
     </Box>
   );

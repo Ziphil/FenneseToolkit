@@ -4,8 +4,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import {betaZodOutputFormat} from "@anthropic-ai/sdk/helpers/beta/zod";
 import {Equivalent, Section, Word} from "ogorasso";
 import {z} from "zod";
-import {getDictionary} from "../constant/dictionary";
 import {ANTHROPIC_API_KEY} from "../constant/env";
+import {getDictionary} from "../hook/dictionary";
 
 
 type ExampleSentence = {

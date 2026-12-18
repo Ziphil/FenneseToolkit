@@ -2,7 +2,9 @@
 
 import {Box, Spacer, Text, useInput, useWindowSize} from "ink";
 import {ReactElement, useState} from "react";
-import {execute as executeFetch} from "../../function/fetch";
+import {updateSkill} from "source/function/update-skill";
+import {uploadSkill} from "source/function/upload-skill";
+import {updateDictionaryFromZpdic} from "../../function/fetch";
 import {useDictionary} from "../../hook/dictionary";
 import {MainItem} from "./main-item";
 
@@ -21,9 +23,7 @@ export const Main = function (
     } else if (key.downArrow) {
       setIndex((index) => (index + 1 + 3) % 3);
     } else if (key.return) {
-      if (index === 2) {
-        executeFetch();
-      }
+      executeCommand(index);
     }
   });
 
@@ -43,3 +43,14 @@ export const Main = function (
   );
 
 };
+
+
+async function executeCommand(index: number): Promise<void> {
+  if (index === 0) {
+    await updateSkill();
+    await uploadSkill();
+  } else if (index === 1) {
+  } else if (index === 2) {
+    await updateDictionaryFromZpdic();
+  }
+}

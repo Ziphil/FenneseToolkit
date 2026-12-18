@@ -2,35 +2,28 @@
 
 import AdmZip from "adm-zip";
 import fs from "fs/promises";
-import {Dictionary, readDictionary, writeDictionary} from "ogorasso";
+import {Dictionary, writeDictionary} from "ogorasso";
 import path from "path";
 import {CLAUDE_GLOBAL_SKILL_PATH} from "../constant/env";
-import {DICTIONARY_OUTPUT_PATH, SKILL_NAME, SKILL_OUTPUT_PATH} from "../constant/setting";
-import {execute as fetchDictionary} from "./fetch";
+import {SKILL_NAME, SKILL_OUTPUT_PATH} from "../constant/setting";
+import {getDictionary} from "../hook/dictionary";
 
 
-export type SkillOptions = {
-  fetch: boolean
-};
-
-export async function execute(options: SkillOptions): Promise<void> {
-  if (options.fetch) {
-    await fetchDictionary();
-  }
+export async function updateSkill(): Promise<void> {
   const dictionary = await getDictionary();
-  await updateClaudeSkillDictionary(dictionary);
-  await updateClaudeSkillDocument();
-  await packageClaudeSkill();
+  await updateSkillDictionary(dictionary);
+  await updateSkillDocument();
+  await packageSkill();
   console.log("[skill] done");
 }
 
-async function updateClaudeSkillDictionary(dictionary: Dictionary): Promise<void> {
+async function updateSkillDictionary(dictionary: Dictionary): Promise<void> {
   const skillDirectory = path.join(CLAUDE_GLOBAL_SKILL_PATH, SKILL_NAME);
   const output = writeDictionary(dictionary);
   await fs.writeFile(path.join(skillDirectory, "dictionary.fndc"), output);
 }
 
-async function updateClaudeSkillDocument(): Promise<void> {
+async function updateSkillDocument(): Promise<void> {
   const skillDirectory = path.join(CLAUDE_GLOBAL_SKILL_PATH, SKILL_NAME);
   const skillDocumentPath = path.join(skillDirectory, "SKILL.md");
   const skillDocument = await fs.readFile(skillDocumentPath, "utf8");
@@ -39,19 +32,13 @@ async function updateClaudeSkillDocument(): Promise<void> {
   await fs.writeFile(skillDocumentPath, updatedSkillDocument);
 }
 
-async function packageClaudeSkill(): Promise<void> {
+async function packageSkill(): Promise<void> {
   const skillDirectory = path.join(CLAUDE_GLOBAL_SKILL_PATH, SKILL_NAME);
   const zip = new AdmZip();
   zip.addLocalFolder(skillDirectory, SKILL_NAME);
   await fs.mkdir(path.dirname(SKILL_OUTPUT_PATH), {recursive: true});
   await zip.writeZipPromise(SKILL_OUTPUT_PATH);
   console.log(`[skill] created skill file: ${SKILL_NAME}.skill`);
-}
-
-async function getDictionary(): Promise<Dictionary> {
-  const json = await fs.readFile(DICTIONARY_OUTPUT_PATH, "utf8");
-  const dictionary = readDictionary(json);
-  return dictionary;
 }
 
 function getCurrentDateString(): string {
@@ -61,4 +48,3 @@ function getCurrentDateString(): string {
   const day = date.getDate().toString().padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
-

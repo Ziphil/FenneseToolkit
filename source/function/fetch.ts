@@ -8,7 +8,7 @@ import {DICTIONARY_OUTPUT_PATH} from "../constant/setting";
 import {updateDictionary} from "../hook/dictionary";
 
 
-export function execute(): Promise<Dictionary> {
+export function updateDictionaryFromZpdic(): Promise<Dictionary> {
   return updateDictionary(fetchDictionary());
 }
 
@@ -18,7 +18,6 @@ async function fetchDictionary(): Promise<Dictionary> {
   const json = JSON.stringify(rawDictionary);
   await mkdir(path.dirname(DICTIONARY_OUTPUT_PATH), {recursive: true});
   await writeFile(DICTIONARY_OUTPUT_PATH, json, {encoding: "utf-8"});
-  console.log("[fetch] done");
   const dictionary = readDictionary(json);
   return dictionary;
 }

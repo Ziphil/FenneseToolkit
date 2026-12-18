@@ -2,30 +2,20 @@
 
 import {auth, drive} from "@googleapis/drive";
 import {createReadStream} from "fs";
-import fs from "fs/promises";
-import {Dictionary, readDictionary} from "ogorasso";
+import {Dictionary} from "ogorasso";
 import {NewHairianDate} from "talqis";
 import {DRIVE_MAIN_SKILL_FOLDER_ID, DRIVE_OLDER_SKILL_FOLDER_ID, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN} from "../constant/env";
-import {DICTIONARY_OUTPUT_PATH, SKILL_NAME, SKILL_OUTPUT_PATH} from "../constant/setting";
-import {execute as executeSkill} from "./skill";
+import {SKILL_NAME, SKILL_OUTPUT_PATH} from "../constant/setting";
+import {getDictionary} from "../hook/dictionary";
 
 
-export type UploadOptions = {
-  skill: boolean,
-  fetch: boolean
-};
-
-export async function execute(options: UploadOptions): Promise<void> {
-  if (options.skill) {
-    await executeSkill({fetch: options.fetch});
-  }
+export async function uploadSkill(): Promise<void> {
   const driveClient = createDriveClient();
   const previousFiles = await fetchPreviousSkillFiles(driveClient);
   await uploadSkillFile(driveClient);
   for (const previousFile of previousFiles) {
     await moveOldSkillFile(driveClient, previousFile);
   }
-  console.log("[upload] done");
 }
 
 function createDriveClient(): DriveClient {
@@ -65,12 +55,6 @@ async function moveOldSkillFile(client: DriveClient, file: DriveFile): Promise<v
 
 type DriveFile = {id: string, name: string};
 type DriveClient = ReturnType<typeof drive>;
-
-async function getDictionary(): Promise<Dictionary> {
-  const json = await fs.readFile(DICTIONARY_OUTPUT_PATH, "utf8");
-  const dictionary = readDictionary(json);
-  return dictionary;
-}
 
 async function getSuffixedSkillFileName(): Promise<string> {
   const dictionary = await getDictionary();

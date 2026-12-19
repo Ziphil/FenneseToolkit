@@ -8,6 +8,7 @@ export async function uploadExampleProposal(proposal: ExampleProposal, source: E
   const example = {
     sentence: "(翻訳予定)",
     translation: proposal.japanese,
+    supplement: `EN: ${proposal.english}\nES: ${proposal.spanish}`,
     words: [{number: source.word.number}]
   };
   const response = await fetch("https://zpdic.ziphil.com/api/v1/dictionary/fennese/example", {

@@ -1,7 +1,7 @@
 //
 
 import {Box, Spacer, Text, useInput, useWindowSize} from "ink";
-import {ReactElement, useCallback, useState} from "react";
+import {ComponentType, ReactElement, createElement, useCallback, useState} from "react";
 import {updateDictionaryFromZpdic} from "../../function/fetch";
 import {useDictionary} from "../../hook/dictionary";
 import {GenerateExampleProposalsPane} from "../generate-example-proposals-pane";
@@ -26,11 +26,11 @@ export const Main = function (
   useInput((input, key) => {
     if (activeSpec === null) {
       if (key.upArrow) {
-        setSelectedIndex((index) => (index - 1 + 3) % 3);
+        setSelectedIndex((index) => (index - 1 + (COMMANDS.length + 1)) % (COMMANDS.length + 1));
       } else if (key.downArrow) {
-        setSelectedIndex((index) => (index + 1 + 3) % 3);
+        setSelectedIndex((index) => (index + 1 + (COMMANDS.length + 1)) % (COMMANDS.length + 1));
       } else if (key.return) {
-        if (selectedIndex !== 2) {
+        if (selectedIndex !== COMMANDS.length) {
           const key = Date.now().toString();
           setActiveSpec({index: selectedIndex, key});
         } else {
@@ -54,21 +54,20 @@ export const Main = function (
     <>
       <Box height={rowCount - 1} flexDirection="row">
         <Box paddingX={1} flexDirection="column" borderStyle="single" borderColor="gray" flexGrow={0} flexShrink={0}>
-          <MainItem selected={selectedIndex === 0}>Claude スキルの更新</MainItem>
-          <MainItem selected={selectedIndex === 1}>例文生成</MainItem>
+          {COMMANDS.map((command, index) => (
+            <MainItem key={command.name} selected={selectedIndex === index}>
+              {command.title}
+            </MainItem>
+          ))}
           <Spacer/>
-          <MainItem selected={selectedIndex === 2}>辞書の再取得</MainItem>
+          <MainItem selected={selectedIndex === COMMANDS.length}>
+            辞書の再取得
+          </MainItem>
         </Box>
         <Box paddingX={1} flexDirection="column" borderStyle="single" borderColor={(activeSpec === null) ? "gray" : "whiteBright"} flexGrow={1} flexShrink={1}>
           {(activeSpec !== null) ? (
             <ScrollableBox key={activeSpec.key}>
-              {(activeSpec.index === 0) ? (
-                <UploadSkillPane key="uploadSkill" onComplete={handleComplete}/>
-              ) : (activeSpec.index === 1) ? (
-                <GenerateExampleProposalsPane key="generateExampleProposals" onComplete={handleComplete}/>
-              ) : (
-                <Box key="empty"/>
-              )}
+              {createElement(COMMANDS[activeSpec.index].component, {onComplete: handleComplete})}
             </ScrollableBox>
           ) : null}
         </Box>
@@ -83,6 +82,26 @@ export const Main = function (
 
 };
 
+
+const COMMANDS = [{
+  name: "generateExampleProposals",
+  title: "例文サジェスト",
+  component: GenerateExampleProposalsPane
+}, {
+  name: "checkConsistency",
+  title: "整合性チェック",
+  component: Box
+}, {
+  name: "uploadSkill",
+  title: "Claude スキルの更新",
+  component: UploadSkillPane
+}] as Array<Command>;
+
+type Command = {
+  name: string,
+  title: string,
+  component: ComponentType<{onComplete: () => void}>
+};
 
 type ActiveSpec = {
   index: number,

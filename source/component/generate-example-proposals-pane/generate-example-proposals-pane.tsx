@@ -5,6 +5,7 @@ import {ReactElement, useCallback, useEffect, useRef, useState} from "react";
 import {ExampleProposal, ExampleProposalSource, generateExampleProposalsWithSource} from "../../function/generate-example-proposals";
 import {uploadExampleProposal} from "../../function/upload-example-proposal";
 import {LoadingView} from "../loading-view";
+import {ScrollableBox} from "../scrollable-box";
 import {GenerateExampleProposalsPaneItem} from "./generate-example-proposals-pane-item";
 
 
@@ -55,9 +56,9 @@ export const GenerateExampleProposalsPane = function ({
   });
 
   return (
-    <Box flexDirection="column">
+    <Box flexDirection="column" flexGrow={1} flexShrink={1}>
       {(proposals !== null && source !== null) ? (
-        <>
+        <ScrollableBox>
           <Box flexDirection="column">
             <Text>{source.word.spelling} (#{source.word.number})</Text>
             <Text>{source.equivalent.terms.join(", ")}</Text>
@@ -73,7 +74,7 @@ export const GenerateExampleProposalsPane = function ({
               />
             ))}
           </Box>
-        </>
+        </ScrollableBox>
       ) : (
         <LoadingView>
           例文を生成中

@@ -57,5 +57,6 @@ function subscribeDictionary(listener: () => void): () => void {
 async function loadDictionary(): Promise<Dictionary> {
   const json = await fs.readFile(DICTIONARY_OUTPUT_PATH, "utf8");
   const dictionary = readDictionary(json);
+  dictionary.preprocess();
   return dictionary;
 }

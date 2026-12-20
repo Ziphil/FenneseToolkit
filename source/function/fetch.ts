@@ -19,6 +19,7 @@ async function fetchDictionary(): Promise<Dictionary> {
   await mkdir(path.dirname(DICTIONARY_OUTPUT_PATH), {recursive: true});
   await writeFile(DICTIONARY_OUTPUT_PATH, json, {encoding: "utf-8"});
   const dictionary = readDictionary(json);
+  dictionary.preprocess();
   return dictionary;
 }
 

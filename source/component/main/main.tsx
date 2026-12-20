@@ -4,8 +4,8 @@ import {Box, Spacer, Text, useInput, useWindowSize} from "ink";
 import {ComponentType, ReactElement, createElement, useCallback, useState} from "react";
 import {updateDictionaryFromZpdic} from "../../function/fetch";
 import {useDictionary} from "../../hook/dictionary";
+import {CheckConsistencyPane} from "../check-consistency-pane";
 import {GenerateExampleProposalsPane} from "../generate-example-proposals-pane";
-import {ScrollableBox} from "../scrollable-box";
 import {UploadSkillPane} from "../upload-skill-pane";
 import {MainItem} from "./main-item";
 
@@ -65,11 +65,7 @@ export const Main = function (
           </MainItem>
         </Box>
         <Box paddingX={1} flexDirection="column" borderStyle="single" borderColor={(activeSpec === null) ? "gray" : "whiteBright"} flexGrow={1} flexShrink={1}>
-          {(activeSpec !== null) ? (
-            <ScrollableBox key={activeSpec.key}>
-              {createElement(COMMANDS[activeSpec.index].component, {onComplete: handleComplete})}
-            </ScrollableBox>
-          ) : null}
+          {(activeSpec !== null) && createElement(COMMANDS[activeSpec.index].component, {key: activeSpec.key, onComplete: handleComplete})}
         </Box>
       </Box>
       <Box paddingX={1} columnGap={1} flexDirection="row">
@@ -90,7 +86,7 @@ const COMMANDS = [{
 }, {
   name: "checkConsistency",
   title: "整合性チェック",
-  component: Box
+  component: CheckConsistencyPane
 }, {
   name: "uploadSkill",
   title: "Claude スキルの更新",

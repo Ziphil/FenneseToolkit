@@ -4,7 +4,7 @@ import {ZPDIC_API_KEY} from "../constant/env";
 import {ExampleProposal, ExampleProposalSource} from "./generate-example-proposals";
 
 
-export async function uploadExampleProposal(proposal: ExampleProposal, source: ExampleProposalSource): Promise<number> {
+export async function uploadExampleProposal(proposal: ExampleProposal, source: ExampleProposalSource): Promise<void> {
   const example = {
     sentence: "(翻訳予定)",
     translation: proposal.japanese,
@@ -17,8 +17,7 @@ export async function uploadExampleProposal(proposal: ExampleProposal, source: E
     body: JSON.stringify({example})
   });
   if (response.ok) {
-    const body = await response.json() as {example: {number: number}};
-    return body.example.number;
+    const body = await response.json();
   } else {
     const body = await response.text();
     throw new Error(`Failed to upload example to ZpDIC API (status: ${response.status}, body: ${body})`);

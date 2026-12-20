@@ -1,6 +1,7 @@
 //
 
 import {Box, Text, useInput} from "ink";
+import Link from "ink-link";
 import {ReactElement, useCallback, useEffect, useRef, useState} from "react";
 import {ExampleProposal, ExampleProposalSource, generateExampleProposalsWithSource} from "../../function/generate-example-proposals";
 import {uploadExampleProposal} from "../../function/upload-example-proposal";
@@ -58,23 +59,30 @@ export const GenerateExampleProposalsPane = function ({
   return (
     <Box flexDirection="column" flexGrow={1} flexShrink={1}>
       {(proposals !== null && source !== null) ? (
-        <ScrollableBox>
-          <Box flexDirection="column">
-            <Text>{source.word.spelling} (#{source.word.number})</Text>
-            <Text>{source.equivalent.terms.join(", ")}</Text>
+        <Box flexDirection="column" flexGrow={1} flexShrink={1}>
+          <Box flexDirection="column" flexShrink={0}>
+            <Box flexDirection="row">
+              <Text bold={true}>{source.word.spelling}</Text>
+              <Text>{" ("}</Text>
+              <Link url={`https://zpdic.ziphil.com/dictionary/fennese?kind=exact&number=${source.word.number}`} fallback={false}>{`#${source.word.number}`}</Link>
+              <Text>{")"}</Text>
+            </Box>
+            <Text>{`⟨${source.equivalent.titles[0]}⟩ ${source.equivalent.terms.join(", ")}`}</Text>
           </Box>
-          <Box height={1}/>
-          <Box flexDirection="column">
-            {proposals.map((proposal, index) => (
-              <GenerateExampleProposalsPaneItem
-                key={proposal.japanese}
-                proposal={proposal}
-                status={(index === selectedIndex) ? status : null}
-                index={index}
-              />
-            ))}
-          </Box>
-        </ScrollableBox>
+          <Box marginX={-1} borderStyle="single" borderColor="whiteBright" borderTop={true} borderBottom={false} borderLeft={false} borderRight={false}/>
+          <ScrollableBox>
+            <Box flexDirection="column">
+              {proposals.map((proposal, index) => (
+                <GenerateExampleProposalsPaneItem
+                  key={`${index}-${proposal.japanese}`}
+                  proposal={proposal}
+                  status={(index === selectedIndex) ? status : null}
+                  index={index}
+                />
+              ))}
+            </Box>
+          </ScrollableBox>
+        </Box>
       ) : (
         <LoadingView>
           例文を生成中

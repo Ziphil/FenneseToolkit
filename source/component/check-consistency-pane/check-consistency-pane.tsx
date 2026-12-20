@@ -1,11 +1,12 @@
 //
 
-import {Box, Text} from "ink";
+import {Box} from "ink";
 import {Word} from "ogorasso";
 import {ReactElement, useCallback, useEffect, useState} from "react";
 import {checkSpellings} from "../../function/consistency";
 import {LoadingView} from "../loading-view";
 import {ScrollableBox} from "../scrollable-box";
+import {CheckConsistencyPaneItem} from "./check-consistency-pane-item";
 
 
 export const CheckConsistencyPane = function ({
@@ -31,7 +32,7 @@ export const CheckConsistencyPane = function ({
         <ScrollableBox>
           <Box flexDirection="column">
             {incorrectWords.map((word) => (
-              <Text key={word.spelling}>{word.spelling}</Text>
+              <CheckConsistencyPaneItem key={word.number} word={word}/>
             ))}
           </Box>
         </ScrollableBox>

@@ -26,11 +26,7 @@ export async function generateExampleProposalsWithSource(): Promise<[Array<Examp
     const word = pickRandom(candidateWords);
     const section = pickRandom(word.sections.filter(hasCandidateEquivalent));
     const equivalent = pickRandom(getCandidateEquivalents(section));
-    const proposals = Array.from({length: 10}, () => ({
-      japanese: "例文テスト",
-      english: "Example sentence test",
-      spanish: "Prueba de oración de ejemplo"
-    }));
+    const proposals = await generateExampleProposals(equivalent);
     return [proposals, {word, section, equivalent}];
   } else {
     throw new Error("no word with visible equivalents found");

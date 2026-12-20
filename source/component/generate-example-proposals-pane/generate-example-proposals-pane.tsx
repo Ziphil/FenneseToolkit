@@ -62,7 +62,7 @@ export const GenerateExampleProposalsPane = function ({
         <Box flexDirection="column" flexGrow={1} flexShrink={1}>
           <Box flexDirection="column" flexShrink={0}>
             <Box flexDirection="row">
-              <Text bold={true}>{source.word.spelling}</Text>
+              <Text>{source.word.spelling}</Text>
               <Text>{" ("}</Text>
               <Link url={`https://zpdic.ziphil.com/dictionary/fennese?kind=exact&number=${source.word.number}`} fallback={false}>{`#${source.word.number}`}</Link>
               <Text>{")"}</Text>

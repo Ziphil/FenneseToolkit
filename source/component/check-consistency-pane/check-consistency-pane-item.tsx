@@ -18,7 +18,7 @@ export const CheckConsistencyPaneItem = function ({
         <Text>•</Text>
       </Box>
       <Box flexDirection="row">
-        <Text bold={true}>{word.spelling}</Text>
+        <Text>{word.spelling}</Text>
         <Text>{" ("}</Text>
         <Link url={`https://zpdic.ziphil.com/dictionary/fennese?kind=exact&number=${word.number}`} fallback={false}>{`#${word.number}`}</Link>
         <Text>{")"}</Text>

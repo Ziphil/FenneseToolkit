@@ -46,7 +46,7 @@ export const CheckConsistencyPane = function ({
               <Text>見出し語の誤り [{incorrectWordLists[0].length}]</Text>
             </Tab>
             <Tab active={activeIndex === 1}>
-              <Text>語根の単語一覧の漏れ [{incorrectWordLists[1].length}]</Text>
+              <Text>語根登録の漏れ [{incorrectWordLists[1].length}]</Text>
             </Tab>
           </TabList>
           <ScrollableBox key={activeIndex}>

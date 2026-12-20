@@ -3,7 +3,7 @@
 import {Box, Text, useInput} from "ink";
 import {Word} from "ogorasso";
 import {ReactElement, useCallback, useEffect, useState} from "react";
-import {checkSpellings} from "../../function/consistency";
+import {checkRootWords, checkSpellings} from "../../function/consistency";
 import {LoadingView} from "../loading-view";
 import {ScrollableBox} from "../scrollable-box";
 import {Tab, TabList} from "../tab-list";
@@ -16,13 +16,13 @@ export const CheckConsistencyPane = function ({
   onComplete: () => void
 }): ReactElement {
 
-  const [incorrectWords, setIncorrectWords] = useState<Array<Word> | null>(null);
+  const [incorrectWordLists, setIncorrectWordLists] = useState<Array<Array<Word>> | null>(null);
 
   const [activeIndex, setActiveIndex] = useState(0);
 
   const execute = useCallback(async function (): Promise<void> {
-    const incorrectWords = await checkSpellings();
-    setIncorrectWords(incorrectWords);
+    const incorrectWordLists = await Promise.all([checkSpellings(), checkRootWords()]);
+    setIncorrectWordLists(incorrectWordLists);
   }, []);
 
   useEffect(() => {
@@ -39,16 +39,19 @@ export const CheckConsistencyPane = function ({
 
   return (
     <Box flexDirection="column" flexGrow={1} flexShrink={1}>
-      {(incorrectWords !== null) ? (
+      {(incorrectWordLists !== null) ? (
         <Box flexDirection="column" flexGrow={1} flexShrink={1}>
           <TabList>
             <Tab active={activeIndex === 0}>
-              <Text>見出し語の誤り</Text>
+              <Text>見出し語の誤り [{incorrectWordLists[0].length}]</Text>
+            </Tab>
+            <Tab active={activeIndex === 1}>
+              <Text>語根の単語一覧の漏れ [{incorrectWordLists[1].length}]</Text>
             </Tab>
           </TabList>
-          <ScrollableBox>
+          <ScrollableBox key={activeIndex}>
             <Box flexDirection="column">
-              {incorrectWords.map((word) => (
+              {incorrectWordLists[activeIndex].map((word) => (
                 <CheckConsistencyPaneItem key={word.number} word={word}/>
               ))}
             </Box>

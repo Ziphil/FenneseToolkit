@@ -21,7 +21,7 @@ export const Tab = function ({
       flexDirection="row"
       flexShrink={0}
     >
-      <Text color={active ? "whiteBright" : "gray"}>
+      <Text color={active ? undefined : "gray"}>
         {children}
       </Text>
     </Box>

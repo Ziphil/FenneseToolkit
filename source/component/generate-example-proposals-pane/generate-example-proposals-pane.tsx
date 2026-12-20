@@ -21,7 +21,7 @@ export const GenerateExampleProposalsPane = function ({
 
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [status, setStatus] = useState<"processing" | "success" | "error" | null>(null);
-  const uploadingRef = useRef(false);
+  const processingRef = useRef(false);
 
   const execute = useCallback(async function (): Promise<void> {
     const [proposals, source] = await generateExampleProposalsWithSource();
@@ -30,16 +30,18 @@ export const GenerateExampleProposalsPane = function ({
   }, []);
 
   const upload = useCallback(async function (proposal: ExampleProposal, source: ExampleProposalSource, index: number): Promise<void> {
-    uploadingRef.current = true;
-    setSelectedIndex(index);
-    setStatus("processing");
-    try {
-      await uploadExampleProposal(proposal, source);
-      setStatus("success");
-    } catch {
-      setStatus("error");
-    } finally {
-      uploadingRef.current = false;
+    if (!processingRef.current) {
+      processingRef.current = true;
+      setSelectedIndex(index);
+      setStatus("processing");
+      try {
+        await uploadExampleProposal(proposal, source);
+        setStatus("success");
+      } catch {
+        setStatus("error");
+      } finally {
+        processingRef.current = false;
+      }
     }
   }, []);
 
@@ -48,7 +50,7 @@ export const GenerateExampleProposalsPane = function ({
   }, []);
 
   useInput((input) => {
-    if (proposals !== null && source !== null && !uploadingRef.current && /^[0-9]$/.test(input)) {
+    if (proposals !== null && source !== null && /^[0-9]$/.test(input)) {
       const index = (+input + 9) % 10;
       if (index < proposals.length) {
         upload(proposals[index], source, index);

@@ -5,7 +5,7 @@ import {ExampleProposal, ExampleProposalSource} from "./generate-example-proposa
 
 
 export async function uploadExampleProposal(proposal: ExampleProposal, source: ExampleProposalSource): Promise<void> {
-  const example = {
+  const payloadExample = {
     sentence: "(翻訳予定)",
     translation: proposal.japanese,
     supplement: `[EN] ${proposal.english}\n[ES] ${proposal.spanish}`,
@@ -14,7 +14,7 @@ export async function uploadExampleProposal(proposal: ExampleProposal, source: E
   const response = await fetch("https://zpdic.ziphil.com/api/v1/dictionary/fennese/example", {
     method: "POST",
     headers: {"X-Api-Key": ZPDIC_API_KEY, "Content-Type": "application/json"},
-    body: JSON.stringify({example})
+    body: JSON.stringify({example: payloadExample})
   });
   if (response.ok) {
     const body = await response.json();

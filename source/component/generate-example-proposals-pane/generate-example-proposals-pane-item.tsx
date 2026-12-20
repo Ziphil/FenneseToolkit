@@ -28,7 +28,9 @@ export const GenerateExampleProposalsPaneItem = function ({
               <Spinner type="line"/>
             ) : (status === "success") ? (
               "√"
-            ) : (status === "error") ? "×" : (
+            ) : (status === "error") ? (
+              "×"
+            ) : (
               `${(index + 1) % 10}`
             )}
             {" "}
